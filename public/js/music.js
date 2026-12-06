@@ -199,7 +199,7 @@
 
   // ---------------- search form + genre/mood presets ----------------
   $("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); search($("#q").value); });
-  const PRESETS = ["Pop hits", "Hip-Hop", "Rock classics", "Lo-fi beats", "Country", "R&B", "EDM", "2010s throwbacks"];
+  const PRESETS = ["Pop hits", "Hip-Hop", "Rock classics", "Lo-fi beats", "Country", "R&B", "EDM", "Classic Rap"];
   $("#presets").replaceChildren(...PRESETS.map((p) =>
     GG.el("button", { class: "chip", type: "button", onclick: () => { $("#q").value = p; search(p); } }, p)));
 
