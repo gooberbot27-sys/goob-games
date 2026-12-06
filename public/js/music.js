@@ -14,6 +14,40 @@
   let current = null;       // the one now playing
   let seeking = false;
 
+  // ---------------- resume where you left off ----------------
+  // Leaving the Music page (even just clicking another tab in the nav) tears down this whole
+  // page, so the player can't keep playing in the background. Instead we save what was playing,
+  // the exact second it was at, the queue and the volume, then restore and resume it the next
+  // time this page loads.
+  const STORE_KEY = "goob:musicState";
+  let resumeAt = null; // { id, time } the one track we still need to seek to once the player is ready
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        track: current, time: (player && player.getCurrentTime && player.getCurrentTime()) || 0,
+        queue, vol: Number($("#vol").value),
+      }));
+    } catch {}
+  }
+
+  function loadState() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch { return null; }
+  }
+
+  function restoreState() {
+    const s = loadState();
+    if (!s || !s.track) return;
+    current = s.track;
+    queue = Array.isArray(s.queue) ? s.queue : [];
+    resumeAt = { id: s.track.id, time: Number(s.time) || 0 };
+    if (s.vol != null) $("#vol").value = s.vol;
+    renderQueue();
+    updateNowPlaying();
+    $("#resumeHint").hidden = false;
+    $("#resumeHint").textContent = "Resuming from " + fmtTime(resumeAt.time) + "…";
+  }
+
   // ---------------- search ----------------
   async function search(q) {
     q = q.trim();
@@ -70,6 +104,7 @@
         GG.el("img", { src: t.thumb, alt: "" }),
         GG.el("b", {}, t.title),
         GG.el("button", { class: "rm", type: "button", title: "Remove", onclick: (e) => { e.stopPropagation(); queue.splice(i, 1); renderQueue(); } }, "✕"))));
+    saveState();
   }
 
   function addToQueue(track) {
@@ -111,6 +146,8 @@
     $("#npTitle").textContent = current ? current.title : "—";
     $("#npChannel").textContent = current ? current.channel : "";
     document.title = current ? current.title + " · Music · Goob Games" : "Music · Goob Games";
+    if (!current) $("#resumeHint").hidden = true;
+    saveState();
   }
 
   // ---------------- YouTube IFrame Player ----------------

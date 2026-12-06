@@ -30,6 +30,8 @@
 .dock-info { min-width: 140px; max-width: 220px; }
 .dock-info b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dock-info small { color: var(--muted); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resume-hint { color: var(--accent) !important; }
+.resume-hint[hidden] { display: none; }
 .dock-seek { flex: 1; min-width: 180px; display: flex; align-items: center; gap: 8px; }
 .dock-seek .time { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
 .dock-seek input[type=range] { flex: 1; }

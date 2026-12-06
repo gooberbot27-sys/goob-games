@@ -1,0 +1,5 @@
+new - When a New Iteam Or Feature Is Put In
+old - Never Type This It Automaticaly Calculates It
+removed - When Something Is Removed
+improved - When Something Has Had An Improvement
+fixed - When Somthing In The Past Was Not Working But Now Is
