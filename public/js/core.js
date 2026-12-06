@@ -10,7 +10,7 @@
   const gfav = (d) => `https://www.google.com/s2/favicons?domain=${d}&sz=64`;
   // Want a different tab icon for a cloak? Drop your image in public/assets/img/cloaks/ and put its path here,
   // e.g.  classroom: "/assets/img/cloaks/classroom.png"   (leave "" to use the default icon from Google's favicon service)
-  const OWN_ICONS = { classroom: "/assets/img/cloaks/classroom.png", docs: "/assets/img/cloaks/docs.png", drive: "/assets/img/cloaks/drive.png", canvas: "", schoology: "", clever: "", khan: "", desmos: "", wikipedia: "" };
+  const OWN_ICONS = { classroom: "/assets/img/cloaks/classroom.png?v=2", docs: "/assets/img/cloaks/docs.png?v=2", drive: "/assets/img/cloaks/drive.png?v=2", canvas: "", schoology: "", clever: "", khan: "", desmos: "", wikipedia: "" };
   const ic = (key, domain) => OWN_ICONS[key] || gfav(domain);
   const CLOAKS = {
     none:       { label: "Off (Goob Games)" },
@@ -27,6 +27,18 @@
   };
   const THEMES = { arctic: "Arctic Blue", goob: "Goob Green", midnight: "Midnight", purple: "Purple Haze", sunset: "Sunset", ocean: "Ocean", light: "Light" };
   const DEFAULT_ICON = "/assets/img/favicon.png?v=2";
+
+  // Saved copies of tab icons (data: URLs in localStorage), keyed by the icon's URL.
+  // If you replace an icon image, change its ?v= number (see OWN_ICONS) so a fresh copy gets saved.
+  const ICON_KEY = "goob:icon:";
+  const savedIcon = (u) => { try { return localStorage.getItem(ICON_KEY + u) || ""; } catch { return ""; } };
+  function saveIcon(u) {
+    if (!u || u.startsWith("data:") || savedIcon(u)) return;
+    fetch(u).then((r) => (r.ok ? r.blob() : Promise.reject()))
+      .then((b) => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = rej; f.readAsDataURL(b); }))
+      .then((d) => { if (typeof d === "string" && d.startsWith("data:image") && d.length < 250000) localStorage.setItem(ICON_KEY + u, d); })
+      .catch(() => {});
+  }
 
   const load = () => { try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return { ...DEFAULTS }; } };
   const GG = (window.GG = {
@@ -83,7 +95,7 @@
     },
     // ---- apply theme + cloak ----
     _origTitle: null,
-    apply() {
+    apply(force = false) {
       const s = this.settings;
       document.documentElement.dataset.theme = s.theme;
       if (this._origTitle === null) this._origTitle = document.title;
@@ -91,17 +103,20 @@
       if (s.cloak === "custom") { if (s.customTitle) t = s.customTitle; if (s.customIcon) icon = s.customIcon; }
       else if (CLOAKS[s.cloak] && CLOAKS[s.cloak].title) { t = CLOAKS[s.cloak].title; icon = CLOAKS[s.cloak].icon; }
       document.title = t;
-      // Every page ships with its own penguin <link rel="icon"> tags. If they stay in the page the browser
-      // can pick them over the cloak icon (that's the "flips back to the penguin" bug), so remove them
-      // and keep exactly one icon link of ours.
-      const same = (l) => l.id === "gg-icon" && l.getAttribute("href") === icon;
+      this.icon = icon;
+      // Use a saved copy of the icon (a data: URL) when we have one. It needs no network request, so it can't
+      // fail, be slow, or be blocked, and it shows instantly on every page. We save a copy after the first load.
+      const href = savedIcon(icon) || icon;
+      saveIcon(icon);
+      // Keep exactly ONE icon link in the page (ours). Anything else, like leftover penguin tags, can win
+      // over the cloak icon in the browser. `force` rebuilds the link to nudge the browser to re-read it.
       const old = [...document.head.querySelectorAll('link[rel~="icon"], link[rel="shortcut icon"]')];
-      if (!(old.length === 1 && same(old[0]))) {
+      if (force || !(old.length === 1 && old[0].id === "gg-icon" && old[0].getAttribute("href") === href)) {
         old.forEach((l) => l.remove());
-        const link = document.createElement("link"); link.id = "gg-icon"; link.rel = "icon"; link.href = icon;
+        const link = document.createElement("link"); link.id = "gg-icon"; link.rel = "icon"; link.href = href;
         document.head.append(link);
       }
-      const apple = icon === DEFAULT_ICON ? "/assets/img/apple-touch-icon.png?v=2" : icon;
+      const apple = icon === DEFAULT_ICON ? "/assets/img/apple-touch-icon.png?v=2" : href;
       document.head.querySelectorAll('link[rel="apple-touch-icon"]').forEach((l) => { if (l.id !== "gg-apple") l.remove(); });
       let a = document.getElementById("gg-apple");
       if (!a) { a = document.createElement("link"); a.id = "gg-apple"; a.rel = "apple-touch-icon"; document.head.append(a); }
@@ -118,8 +133,13 @@
     window.onbeforeunload = null; location.replace(s.panicUrl || "https://classroom.google.com");
   });
 
+  // Re-apply when you come back to the tab or the page is restored from the back/forward cache,
+  // so the cloak icon can't be lost while you switch around.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) GG.apply(true); });
+  addEventListener("pageshow", (e) => { if (e.persisted) GG.apply(true); });
+
   document.addEventListener("DOMContentLoaded", () => {
-    GG._origTitle = document.title; GG.apply();
+    GG.apply();
     const page = document.body.dataset.page;
     const nav = document.getElementById("nav");
     if (nav) {
@@ -128,5 +148,7 @@
       nav.innerHTML = `<div class="nav-in"><a class="brand" href="/"><img src="/assets/img/penguin-icon.png" alt="" width="34" height="34"><span>${CFG.siteName}</span></a><nav class="links">${
         L.map(([k, h, t]) => `<a href="${h}" class="${k === page ? "active" : ""}">${t}</a>`).join("")}</nav></div>`;
     }
+    const f = document.getElementById("footer");
+    if (f) f.innerHTML = `<footer>🐧 © ${new Date().getFullYear()} ${CFG.siteName}</footer>`;
   });
 })();

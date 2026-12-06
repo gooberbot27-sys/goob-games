@@ -73,6 +73,9 @@
       const f = w.document.createElement("iframe");
       f.src = location.origin + "/"; f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0";
       w.document.title = document.title; w.document.body.style.margin = "0"; w.document.body.append(f);
+      // The about:blank tab is its own page, so it needs its own icon (the site inside the frame can't set it).
+      const ico = w.document.createElement("link"); ico.rel = "icon";
+      ico.href = new URL(GG.icon || "/assets/img/favicon.png?v=2", location.href).href; w.document.head.append(ico);
       location.replace(S().panicUrl || "https://classroom.google.com");
     };
     const keyBtn = el("button", { class: "btn ghost small", onclick: () => {
