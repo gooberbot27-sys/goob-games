@@ -148,7 +148,5 @@
       nav.innerHTML = `<div class="nav-in"><a class="brand" href="/"><img src="/assets/img/penguin-icon.png" alt="" width="34" height="34"><span>${CFG.siteName}</span></a><nav class="links">${
         L.map(([k, h, t]) => `<a href="${h}" class="${k === page ? "active" : ""}">${t}</a>`).join("")}</nav></div>`;
     }
-    const f = document.getElementById("footer");
-    if (f) f.innerHTML = `<footer>🐧 © ${new Date().getFullYear()} ${CFG.siteName}</footer>`;
   });
 })();
