@@ -17,7 +17,7 @@
     "date": "Nov 2, 2026",
     "title": "Goob Games Official Site Started In Development",
     "changes": [
-      { "type": "removed", "text": "The New Goob Games Stie Was Officially Put Into Development" }
+      { "type": "old", "text": "The New Goob Games Stie Was Officially Put Into Development" }
     ]
   }
 ]
