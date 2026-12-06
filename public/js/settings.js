@@ -76,8 +76,16 @@
       location.replace(S().panicUrl || "https://classroom.google.com");
     };
     const keyBtn = el("button", { class: "btn ghost small", onclick: () => {
-      keyBtn.textContent = "Press any key…";
-      const h = (e) => { e.preventDefault(); GG.set({ panicKey: e.key }); document.removeEventListener("keydown", h, true); drawPrivacy(); };
+      keyBtn.textContent = "Press any key… (Esc to cancel)";
+      const h = (e) => {
+        if (e.repeat) return;
+        // Swallow this keypress so core.js's panic-key listener never sees it
+        // (otherwise the key you just picked instantly triggers the panic redirect).
+        e.preventDefault(); e.stopPropagation();
+        document.removeEventListener("keydown", h, true);
+        if (e.key !== "Escape") GG.set({ panicKey: e.key });
+        drawPrivacy();
+      };
       document.addEventListener("keydown", h, true);
     } }, S().panicKey ? `Key: ${S().panicKey}` : "Set panic key");
 
