@@ -1,36 +1,40 @@
-// Copies Scramjet, BareMux and the transports into /public so Vercel serves them as static files.
+// Copies Scramjet v2, its controller, and the transports from node_modules into /public
+// so Vercel serves them as plain static files. Runs on every build (npm run build).
 import fs from "node:fs";
 import path from "node:path";
 
-const nm = (pkg) => path.resolve("node_modules", pkg);
+const nm = (...p) => path.resolve("node_modules", "@mercuryworkshop", ...p);
+const pub = (...p) => path.resolve("public", ...p);
 
-// Try the package's exported path helper first; fall back to its dist folder.
-async function find(pkg, importPath, exportName) {
-  try {
-    const mod = await import(importPath);
-    if (mod[exportName] && fs.existsSync(mod[exportName])) return mod[exportName];
-  } catch {}
-  const dist = path.join(nm(pkg), "dist");
-  return fs.existsSync(dist) ? dist : null;
-}
-
+// "files" = copy only these files; no "files" = copy the whole folder.
 const targets = [
-  { name: "scram",   required: true,  src: await find("@mercuryworkshop/scramjet", "@mercuryworkshop/scramjet/path", "scramjetPath") },
-  { name: "baremux", required: true,  src: await find("@mercuryworkshop/bare-mux", "@mercuryworkshop/bare-mux/node", "baremuxPath") },
-  { name: "libcurl", required: true,  src: await find("@mercuryworkshop/libcurl-transport", "@mercuryworkshop/libcurl-transport", "libcurlPath") },
-  { name: "epoxy",   required: false, src: await find("@mercuryworkshop/epoxy-transport", "@mercuryworkshop/epoxy-transport", "epoxyPath") },
+  { name: "scramjet",   required: true,  src: nm("scramjet", "dist"),
+    files: ["scramjet.js", "scramjet.wasm"] },
+  { name: "controller", required: true,  src: nm("scramjet-controller", "dist"),
+    files: ["controller.api.js", "controller.inject.js", "controller.sw.js"] },
+  { name: "libcurl",    required: true,  src: nm("libcurl-transport", "dist") },
+  { name: "epoxy",      required: false, src: nm("epoxy-transport", "dist") },
 ];
 
+// Old Scramjet v1 / bare-mux folders from earlier versions of the site.
+for (const old of ["scram", "baremux"]) fs.rmSync(pub(old), { recursive: true, force: true });
+
 let failed = false;
-for (const { name, required, src } of targets) {
-  if (!src) {
-    console.log(`${required ? "✗ MISSING" : "! skipped"} ${name}`);
+for (const { name, required, src, files } of targets) {
+  const dest = pub(name);
+  const missing = !fs.existsSync(src) ? [src] : (files || []).filter((f) => !fs.existsSync(path.join(src, f)));
+  if (missing.length) {
+    console.log(`${required ? "✗ MISSING" : "! skipped"} ${name}: ${missing.map((m) => path.relative(".", m)).join(", ")}`);
     if (required) failed = true;
     continue;
   }
-  const dest = path.resolve("public", name);
   fs.rmSync(dest, { recursive: true, force: true });
-  fs.cpSync(src, dest, { recursive: true });
-  console.log(`✓ copied ${name}  (${src})`);
+  fs.mkdirSync(dest, { recursive: true });
+  if (files) for (const f of files) fs.copyFileSync(path.join(src, f), path.join(dest, f));
+  else fs.cpSync(src, dest, { recursive: true });
+  console.log(`✓ copied ${name}`);
 }
-if (failed) process.exit(1);
+if (failed) {
+  console.error("\nA required file is missing. Run `npm install` and check the versions in package.json.");
+  process.exit(1);
+}

@@ -8,9 +8,9 @@
     "dev": "npm run build && npx serve public -l 3000"
   },
   "dependencies": {
-    "@mercuryworkshop/bare-mux": "latest",
-    "@mercuryworkshop/epoxy-transport": "^3.0.2",
-    "@mercuryworkshop/libcurl-transport": "latest",
-    "@mercuryworkshop/scramjet": "^2.0.67-alpha.2"
+    "@mercuryworkshop/epoxy-transport": "3.0.2",
+    "@mercuryworkshop/libcurl-transport": "2.0.6",
+    "@mercuryworkshop/scramjet": "2.0.67-alpha.2",
+    "@mercuryworkshop/scramjet-controller": "0.0.14"
   }
 }
