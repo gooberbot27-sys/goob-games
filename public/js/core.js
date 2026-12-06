@@ -6,6 +6,7 @@
     theme: "arctic", transport: "libcurl", wisp: "goob", customWisp: "",
     engine: "DuckDuckGo", cloak: "none", customTitle: "", customIcon: "",
     panicKey: "", panicUrl: "https://classroom.google.com", confirmLeave: false,
+    youtubeKey: "",
   };
   const gfav = (d) => `https://www.google.com/s2/favicons?domain=${d}&sz=64`;
   // Want a different tab icon for a cloak? Drop your image in public/assets/img/cloaks/ and put its path here,
@@ -143,7 +144,7 @@
     const page = document.body.dataset.page;
     const nav = document.getElementById("nav");
     if (nav) {
-      const L = [["home", "/", "Home"], ["games", "/games", "Games"], ["movies", "/movies", "Movies"], ["tools", "/tools", "Tools"], ["proxy", "/proxy", "Browser"], ["settings", "/settings", "Settings"]];
+      const L = [["home", "/", "Home"], ["games", "/games", "Games"], ["movies", "/movies", "Movies"], ["tools", "/tools", "Tools"], ["music", "/music", "Music"], ["proxy", "/proxy", "Browser"], ["settings", "/settings", "Settings"]];
       nav.className = "nav";
       nav.innerHTML = `<div class="nav-in"><a class="brand" href="/"><img src="/assets/img/penguin-icon.png" alt="" width="34" height="34"><span>${CFG.siteName}</span></a><nav class="links">${
         L.map(([k, h, t]) => `<a href="${h}" class="${k === page ? "active" : ""}">${t}</a>`).join("")}</nav></div>`;

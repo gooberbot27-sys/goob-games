@@ -1,0 +1,60 @@
+/* ---------- Music tab ---------- */
+.grid.musicres .card .art,
+.grid.musicres .card .fb { aspect-ratio: 16/9; }
+.mcard-actions { display: flex; gap: 6px; padding: 0 12px 12px; }
+.mcard-actions .btn { flex: 1; padding: 8px 10px; font-size: .85rem; }
+.status.ok { color: var(--accent); }
+.status.bad { color: #ff6b6b; }
+
+/* ----- Now-playing dock ----- */
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: flex; align-items: center; gap: 14px;
+  background: color-mix(in srgb, var(--bg2) 92%, transparent);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  padding: 10px 16px;
+}
+.dock[hidden] { display: none; }
+.yt-wrap { flex: none; width: 160px; height: 90px; border-radius: 10px; overflow: hidden; background: #000; }
+.yt-wrap iframe, .yt-wrap > div { width: 100%; height: 100%; border: 0; }
+.yt-wrap.big {
+  position: fixed; inset: 0; width: auto; height: auto; z-index: 60; border-radius: 0;
+}
+#dock.expanded #collapseBtn { position: fixed; top: 14px; right: 14px; z-index: 61; }
+#dock.expanded .dock-main, #dock.expanded { background: transparent; border: 0; backdrop-filter: none; }
+#dock.expanded { pointer-events: none; }
+#dock.expanded .yt-wrap, #dock.expanded #collapseBtn { pointer-events: auto; }
+
+.dock-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.dock-info { min-width: 140px; max-width: 220px; }
+.dock-info b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dock-info small { color: var(--muted); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dock-seek { flex: 1; min-width: 180px; display: flex; align-items: center; gap: 8px; }
+.dock-seek .time { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.dock-seek input[type=range] { flex: 1; }
+.dock-controls { display: flex; align-items: center; gap: 8px; flex: none; }
+.dock-controls .btn.small { padding: 8px 14px; }
+.dock-controls input[type=range] { width: 70px; }
+#qCount:empty { display: none; }
+
+.queue-drawer {
+  position: fixed; right: 16px; bottom: 112px; z-index: 41;
+  width: min(360px, calc(100vw - 32px)); max-height: 50vh; overflow: auto;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.queue-drawer[hidden] { display: none; }
+.queue-drawer .pbar { position: sticky; top: 0; background: var(--card); }
+.qitem { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); cursor: pointer; }
+.qitem:hover { background: var(--bg2); }
+.qitem img { width: 56px; height: 32px; object-fit: cover; border-radius: 6px; flex: none; background: var(--bg2); }
+.qitem b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; font-weight: 600; }
+.qitem .rm { flex: none; background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 1.1rem; line-height: 1; padding: 4px; }
+.qitem .rm:hover { color: #ff6b6b; }
+.qempty { padding: 20px 14px; color: var(--muted); text-align: center; }
+
+@media (max-width: 720px) {
+  .dock { flex-wrap: wrap; }
+  .dock-seek { order: 3; width: 100%; }
+  .yt-wrap { width: 110px; height: 62px; }
+}

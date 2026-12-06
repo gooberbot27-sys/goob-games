@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music · Goob Games</title>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/music.css">
+<script src="/js/config.js"></script>
+<script src="/js/core.js"></script>
+</head>
+<body data-page="music">
+<div id="nav"></div>
+<main class="container" style="padding-bottom:120px">
+  <h1>Music</h1>
+  <form class="toolbar" id="searchForm">
+    <input class="grow" type="search" id="q" placeholder="Search for an artist or song…" autocomplete="off">
+    <button class="btn" type="submit">Search</button>
+    <button class="btn ghost small" id="keyBtn" type="button">⚙ API key</button>
+  </form>
+  <div class="chips" id="presets"></div>
+
+  <div class="panel" id="keyPanel" hidden>
+    <h3>Your own YouTube API key</h3>
+    <p class="sub">The site's shared key can run out of free quota if a lot of people search at once. Paste your own free key here and it's used instead, saved only in this browser.</p>
+    <div class="toolbar">
+      <input class="grow" type="text" id="keyInput" placeholder="Paste your YouTube Data API v3 key…" autocomplete="off" spellcheck="false">
+      <button class="btn" id="keySave" type="button">Save</button>
+      <button class="btn ghost" id="keyClear" type="button">Use site default</button>
+    </div>
+    <p class="status" id="keyStatus"></p>
+    <p class="sub">Get a free key: Google Cloud Console → create a project → enable "YouTube Data API v3" → Credentials → Create API key.</p>
+  </div>
+
+  <div class="empty" id="noKey" hidden>
+    No YouTube API key is set up yet.<br>
+    Add one in <code>public/js/config.js</code> under <code>youtube.apiKey</code>, or click <b>⚙ API key</b> above to use your own.
+  </div>
+
+  <div id="status" class="status"></div>
+  <div class="grid musicres" id="results"></div>
+</main>
+<div id="footer"></div>
+
+<div class="dock" id="dock" hidden>
+  <div class="yt-wrap" id="ytWrap"><div id="ytplayer"></div></div>
+  <div class="dock-main">
+    <div class="dock-info">
+      <b id="npTitle">—</b>
+      <small id="npChannel"></small>
+    </div>
+    <div class="dock-seek">
+      <span class="time" id="npCur">0:00</span>
+      <input type="range" id="seek" min="0" max="100" value="0" step="0.1">
+      <span class="time" id="npDur">0:00</span>
+    </div>
+    <div class="dock-controls">
+      <button class="btn ghost small" id="prevBtn" title="Previous">⏮</button>
+      <button class="btn small" id="playBtn" title="Play/Pause">▶</button>
+      <button class="btn ghost small" id="nextBtn" title="Next">⏭</button>
+      <input type="range" id="vol" min="0" max="100" value="80" title="Volume">
+      <button class="btn ghost small" id="queueBtn" title="Queue">☰ Queue <span id="qCount"></span></button>
+      <button class="btn ghost small" id="expandBtn" title="Show video">⤢</button>
+    </div>
+  </div>
+  <button class="btn ghost small" id="collapseBtn" hidden>✕ Collapse</button>
+</div>
+
+<div class="queue-drawer" id="queueDrawer" hidden>
+  <div class="pbar"><b>Up next</b><span class="sp"></span><button class="btn ghost small" id="queueClose">Close</button></div>
+  <div id="queueList"></div>
+</div>
+
+<script src="/js/music.js"></script>
+</body></html>
