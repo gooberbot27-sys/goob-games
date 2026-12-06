@@ -8,17 +8,21 @@
     panicKey: "", panicUrl: "https://classroom.google.com", confirmLeave: false,
   };
   const gfav = (d) => `https://www.google.com/s2/favicons?domain=${d}&sz=64`;
+  // Want a different tab icon for a cloak? Drop your image in public/assets/img/cloaks/ and put its path here,
+  // e.g.  classroom: "/assets/img/cloaks/classroom.png"   (leave "" to use the default icon from Google's favicon service)
+  const OWN_ICONS = { classroom: "/assets/img/cloaks/classroom.png", docs: "/assets/img/cloaks/docs.png", drive: "/assets/img/cloaks/drive.png", canvas: "", schoology: "", clever: "", khan: "", desmos: "", wikipedia: "" };
+  const ic = (key, domain) => OWN_ICONS[key] || gfav(domain);
   const CLOAKS = {
     none:       { label: "Off (Goob Games)" },
-    classroom:  { label: "Google Classroom", title: "Classes", icon: gfav("classroom.google.com") },
-    docs:       { label: "Google Docs", title: "Untitled document - Google Docs", icon: gfav("docs.google.com") },
-    drive:      { label: "Google Drive", title: "My Drive - Google Drive", icon: gfav("drive.google.com") },
-    canvas:     { label: "Canvas", title: "Dashboard", icon: gfav("instructure.com") },
-    schoology:  { label: "Schoology", title: "Home | Schoology", icon: gfav("schoology.com") },
-    clever:     { label: "Clever", title: "Clever | Portal", icon: gfav("clever.com") },
-    khan:       { label: "Khan Academy", title: "Khan Academy", icon: gfav("khanacademy.org") },
-    desmos:     { label: "Desmos", title: "Desmos | Graphing Calculator", icon: gfav("desmos.com") },
-    wikipedia:  { label: "Wikipedia", title: "Wikipedia, the free encyclopedia", icon: gfav("wikipedia.org") },
+    classroom:  { label: "Google Classroom", title: "Classes", icon: ic("classroom", "classroom.google.com") },
+    docs:       { label: "Google Docs", title: "Untitled document - Google Docs", icon: ic("docs", "docs.google.com") },
+    drive:      { label: "Google Drive", title: "My Drive - Google Drive", icon: ic("drive", "drive.google.com") },
+    canvas:     { label: "Canvas", title: "Dashboard", icon: ic("canvas", "instructure.com") },
+    schoology:  { label: "Schoology", title: "Home | Schoology", icon: ic("schoology", "schoology.com") },
+    clever:     { label: "Clever", title: "Clever | Portal", icon: ic("clever", "clever.com") },
+    khan:       { label: "Khan Academy", title: "Khan Academy", icon: ic("khan", "khanacademy.org") },
+    desmos:     { label: "Desmos", title: "Desmos | Graphing Calculator", icon: ic("desmos", "desmos.com") },
+    wikipedia:  { label: "Wikipedia", title: "Wikipedia, the free encyclopedia", icon: ic("wikipedia", "wikipedia.org") },
     custom:     { label: "Custom…" },
   };
   const THEMES = { arctic: "Arctic Blue", goob: "Goob Green", midnight: "Midnight", purple: "Purple Haze", sunset: "Sunset", ocean: "Ocean", light: "Light" };
@@ -87,12 +91,21 @@
       if (s.cloak === "custom") { if (s.customTitle) t = s.customTitle; if (s.customIcon) icon = s.customIcon; }
       else if (CLOAKS[s.cloak] && CLOAKS[s.cloak].title) { t = CLOAKS[s.cloak].title; icon = CLOAKS[s.cloak].icon; }
       document.title = t;
-      let link = document.getElementById("gg-icon");
-      if (!link) { link = document.createElement("link"); link.id = "gg-icon"; link.rel = "icon"; document.head.append(link); }
-      link.href = icon;
-      if (!document.getElementById("gg-apple")) {
-        const a = document.createElement("link"); a.id = "gg-apple"; a.rel = "apple-touch-icon"; a.href = "/assets/img/apple-touch-icon.png?v=2"; document.head.append(a);
+      // Every page ships with its own penguin <link rel="icon"> tags. If they stay in the page the browser
+      // can pick them over the cloak icon (that's the "flips back to the penguin" bug), so remove them
+      // and keep exactly one icon link of ours.
+      const same = (l) => l.id === "gg-icon" && l.getAttribute("href") === icon;
+      const old = [...document.head.querySelectorAll('link[rel~="icon"], link[rel="shortcut icon"]')];
+      if (!(old.length === 1 && same(old[0]))) {
+        old.forEach((l) => l.remove());
+        const link = document.createElement("link"); link.id = "gg-icon"; link.rel = "icon"; link.href = icon;
+        document.head.append(link);
       }
+      const apple = icon === DEFAULT_ICON ? "/assets/img/apple-touch-icon.png?v=2" : icon;
+      document.head.querySelectorAll('link[rel="apple-touch-icon"]').forEach((l) => { if (l.id !== "gg-apple") l.remove(); });
+      let a = document.getElementById("gg-apple");
+      if (!a) { a = document.createElement("link"); a.id = "gg-apple"; a.rel = "apple-touch-icon"; document.head.append(a); }
+      if (a.getAttribute("href") !== apple) a.setAttribute("href", apple);
       window.onbeforeunload = s.confirmLeave ? (e) => { e.preventDefault(); e.returnValue = ""; } : null;
     },
   });
@@ -115,7 +128,5 @@
       nav.innerHTML = `<div class="nav-in"><a class="brand" href="/"><img src="/assets/img/penguin-icon.png" alt="" width="34" height="34"><span>${CFG.siteName}</span></a><nav class="links">${
         L.map(([k, h, t]) => `<a href="${h}" class="${k === page ? "active" : ""}">${t}</a>`).join("")}</nav></div>`;
     }
-    const f = document.getElementById("footer");
-    if (f) f.innerHTML = `<footer>🐧 © ${new Date().getFullYear()} ${CFG.siteName}</footer>`;
   });
 })();
