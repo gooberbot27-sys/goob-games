@@ -6,6 +6,7 @@
     "title": "Goob Games launch",
     "changes": [
       { "type": "new", "text": "Games Library With Search, Categories And Favorites." },
+      { "type": "new", "text": "A Music Persistent Music Player That Uses A Youtube API To Load Music"},
       { "type": "new", "text": "Movies Page For Anthra's API Film Collection." },
       { "type": "new", "text": "Browser Powered By Scramjet, With A Choice Of Wisp Servers And Relay Types." },
       { "type": "new", "text": "Settings With Themes, Proxy Options, And A Privacy Tab With Tab Cloaks And A Panic Key." }
