@@ -156,7 +156,11 @@
       width: "100%", height: "100%",
       playerVars: { playsinline: 1, modestbranding: 1, rel: 0 },
       events: {
-        onReady: () => { player.setVolume(Number($("#vol").value)); },
+        onReady: () => {
+          player.setVolume(Number($("#vol").value));
+          // Resume exactly where we left off, if there is a saved spot for the track we just restored.
+          if (resumeAt) { player.loadVideoById(resumeAt.id, resumeAt.time); resumeAt = null; }
+        },
         onStateChange: onStateChange,
       },
     });
@@ -165,9 +169,11 @@
   function onStateChange(e) {
     const playing = e.data === YT.PlayerState.PLAYING;
     $("#playBtn").textContent = playing ? "⏸" : "▶";
+    if (playing) $("#resumeHint").hidden = true;
     if (e.data === YT.PlayerState.ENDED) next();
   }
 
+  let tick = 0;
   setInterval(() => {
     if (!player || !player.getDuration || seeking) return;
     const dur = player.getDuration() || 0, cur = player.getCurrentTime() || 0;
@@ -175,7 +181,13 @@
     $("#npCur").textContent = fmtTime(cur);
     $("#seek").max = dur || 100;
     $("#seek").value = cur;
+    // Keep the saved position fresh (every ~3s) in case the tab/browser closes without warning.
+    if (current && ++tick % 6 === 0) saveState();
   }, 500);
+
+  // The reliable moment to save: right as the page is actually going away.
+  addEventListener("pagehide", saveState);
+  addEventListener("visibilitychange", () => { if (document.hidden) saveState(); });
 
   // ---------------- controls ----------------
   $("#playBtn").onclick = () => {
@@ -199,7 +211,7 @@
 
   // ---------------- search form + genre/mood presets ----------------
   $("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); search($("#q").value); });
-  const PRESETS = ["Pop hits", "Hip-Hop", "Rock classics", "Lo-fi beats", "Country", "R&B", "EDM", "Classic Rap"];
+  const PRESETS = ["Pop hits", "Hip-Hop", "Rock classics", "Lo-fi beats", "Country", "R&B", "EDM", "2010s throwbacks"];
   $("#presets").replaceChildren(...PRESETS.map((p) =>
     GG.el("button", { class: "chip", type: "button", onclick: () => { $("#q").value = p; search(p); } }, p)));
 
@@ -213,8 +225,8 @@
   $("#keySave").onclick = () => { GG.set({ youtubeKey: $("#keyInput").value.trim() }); refreshKeyPanel(); };
   $("#keyClear").onclick = () => { GG.set({ youtubeKey: "" }); refreshKeyPanel(); };
 
-  renderQueue();
-  updateNowPlaying();
+  restoreState();
+  if (!current) { renderQueue(); updateNowPlaying(); }
   if (!apiKey()) $("#noKey").hidden = false;
 
   // Load the IFrame API script once this page needs it.
