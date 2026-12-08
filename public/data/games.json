@@ -1,8 +1,50 @@
 [
   {
+    "title": "1",
+    "url": "/assets/games/1/cl1.html",
+    "image": "",
+    "category": "Puzzle"
+  },
+  {
+    "title": "1 On 1 Soccer",
+    "url": "/assets/games/1/cl1on1soccer.html",
+    "image": "https://media.plix.gg/flash/game-thumbs/1-on-1-soccer/960.webp?v=1784414636307",
+    "category": "Action"
+  },
+  {
+    "title": "1 On 1 Tennis",
+    "url": "/assets/games/1/cl1on1tennis.html",
+    "image": "",
+    "category": "Sports"
+  },
+  {
+    "title": "1v1.lol",
+    "url": "/assets/games/1/cl1v1lol.html",
+    "image": "https://waveroad.org/data/image/game/1v1-lol.jpg",
+    "category": "Action"
+  },
+  {
+    "title": "10 Bullets",
+    "url": "/assets/games/1/cl10bullets.html",
+    "image": "https://a.silvergames.com/j/b/10-bullets.jpg",
+    "category": "Action"
+  },
+  {
     "title": "10 Minutes Till Dawn",
     "url": "/assets/games/1/cl10minutestildawn.html",
-    "image": "https://cdn2.steamgriddb.com/grid/928f501c93ed7999265a72610cb49493.png",
+    "image": "https://howlongtobeat.com/games/107778_10_Minutes_Till_Dawn.jpg?width=250",
     "category": "Action"
+  },
+  {
+    "title": "12 Mini Battles",
+    "url": "/assets/games/1/cl12minibattles.html",
+    "image": "https://unblockedgamesgg.com/images/12-minibattles.jpg",
+    "category": "Action"
+  },
+  {
+    "title": "155 In 1",
+    "url": "/assets/games/1/cl115in1.html.html",
+    "image": "https://gn-math.dev/s/EE0_FEFXflkgVgdiHT0MUT4GRx40BDFYHjgfOgwXKAtfQjcEN1ISORMnFlw4Fx0OPgA3RQNjFzURV2RcC15_BjxQ.png",
+    "category": "Arcade"
   }
 ]
